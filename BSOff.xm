@@ -374,9 +374,10 @@ void OffInstallSeckeyHook(void) {
     done = 1;
     struct rebinding rb = { "SecKeyEncrypt", (void *)h_seckeyencrypt_, (void **)&o_seckeyencrypt };
     int rc = 0;
-    { void *tp0 = dlsym(RTLD_DEFAULT, rb.name);
-      if (tp0) { rc = BSHook(tp0, (void *)rb.replacement, (void **)rb.orig); BSLOG("off hook %s @%p -> %d", rb.name, tp0, rc); }
-      else { rc = -1; BSLOG("off hook %s: not found", rb.name); } }
+    { void *tp0 = dlsym(RTLD_DEFAULT, "SecKeyEncrypt");
+      if (tp0) { rc = BSHook(tp0, (void *)h_seckeyencrypt_, (void **)&o_seckeyencrypt);
+                 OffLog(@"[off] seckey hook @%p rc=%d", tp0, rc); }
+      else { rc = -1; OffLog(@"[off] seckey hook: symbol not found"); } }
     OffLog(@"[off] seckey hook rc=%d installed=%d", rc, o_seckeyencrypt ? 1 : 0);
 }
 
