@@ -147,12 +147,11 @@ static void NMark(NSString *fmt, ...) {
 
 static void NInstallHooks(void) {
     static int logged = 0;
-    struct rebinding rb[4];
+    struct rebinding rb[1];
     rb[0].name = "connect";     rb[0].replacement = (void *)h_connect_;    rb[0].replaced = (void **)&o_connect;
-    
-    
-    
-    for (int i=1;i<4;i++){o_getaddrinfo=o_getaddrinfo?o_getaddrinfo:(void*)dlsym(RTLD_DEFAULT,"getaddrinfo");o_sendto=o_sendto?o_sendto:(void*)dlsym(RTLD_DEFAULT,"sendto");o_sendmsg=o_sendmsg?o_sendmsg:(void*)dlsym(RTLD_DEFAULT,"sendmsg");break;}
+    if (!o_getaddrinfo) o_getaddrinfo = (int (*)(const char *, const char *, const struct addrinfo *, struct addrinfo **))dlsym(RTLD_DEFAULT, "getaddrinfo");
+    if (!o_sendto)     o_sendto     = (ssize_t (*)(int, const void *, size_t, int, const struct sockaddr *, socklen_t))dlsym(RTLD_DEFAULT, "sendto");
+    if (!o_sendmsg)    o_sendmsg    = (ssize_t (*)(int, const struct msghdr *, int))dlsym(RTLD_DEFAULT, "sendmsg");
     int rc = rebind_symbols(rb, 1);
     if (!logged) {
         logged = 1;
