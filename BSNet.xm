@@ -149,10 +149,10 @@ static void NMark(NSString *fmt, ...) {
 
 static void NInstallHooks(void) {
     static int logged = 0;
-    if(!getenv("BS_NO_HOOK")) BSHookByName("connect", (void *)h_connect_, (void **)&o_connect);
-    if(!getenv("BS_NO_HOOK")) BSHookByName("getaddrinfo", (void *)h_getaddrinfo_, (void **)&o_getaddrinfo);
-    if(!getenv("BS_NO_HOOK")) BSHookByName("sendto", (void *)h_sendto_, (void **)&o_sendto);
-    if(!getenv("BS_NO_HOOK")) BSHookByName("sendmsg", (void *)h_sendmsg_, (void **)&o_sendmsg);
+    if(getenv("BS_DO_HOOK")) BSHookByName("connect", (void *)h_connect_, (void **)&o_connect);
+    if(getenv("BS_DO_HOOK")) BSHookByName("getaddrinfo", (void *)h_getaddrinfo_, (void **)&o_getaddrinfo);
+    if(getenv("BS_DO_HOOK")) BSHookByName("sendto", (void *)h_sendto_, (void **)&o_sendto);
+    if(getenv("BS_DO_HOOK")) BSHookByName("sendmsg", (void *)h_sendmsg_, (void **)&o_sendmsg);
     int rc = 0;
     if (!logged) {
         logged = 1;
