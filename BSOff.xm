@@ -14,6 +14,7 @@
 #import <stdlib.h>
 #import <unistd.h>
 #import <time.h>
+#import <sys/time.h>
 #import <stdarg.h>
 #import <pthread.h>
 #import <CommonCrypto/CommonCryptor.h>
