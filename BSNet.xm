@@ -137,6 +137,14 @@ static int h_connect_(int, const struct sockaddr *, int);
 static int h_getaddrinfo_(const char *, const char *, const struct addrinfo *, struct addrinfo **);
 static ssize_t h_sendto_(int, const void *, size_t, int, const struct sockaddr *, socklen_t);
 
+static void NMark(NSString *fmt, ...) {
+    va_list ap; va_start(ap, fmt);
+    NSString *s = [[NSString alloc] initWithFormat:fmt arguments:ap];
+    va_end(ap);
+    FILE *f = fopen("/var/mobile/Media/bs_net.log", "a");
+    if (f) { fprintf(f, "%s\n", [s UTF8String]); fclose(f); }
+}
+
 static void NInstallHooks(void) {
     static int logged = 0;
     struct rebinding rb[4];
@@ -161,12 +169,12 @@ static void NRebindLoop(void) {
 
 // ---------------- 核心处理 ----------------
 static int NHandleConnect(int fd, const struct sockaddr *sa, int len) {
-    NLog([NSString stringWithFormat:@"[net] connect enter fd=%d", fd]);
+    NMark(@"[net] connect enter fd=%d", fd);
     if (!n_ready) NConfLoad();
-    NLog([NSString stringWithFormat:@"[net] conf done ready=%d enable=%d", n_ready, n_enable]);
+    NMark(@"[net] conf done ready=%d enable=%d", n_ready, n_enable);
     if (!o_connect) o_connect = (int (*)(int, const struct sockaddr *, int))dlsym(RTLD_DEFAULT, "connect");
     if (!o_connect) { errno = EFAULT; return -1; }
-    NLog(@"[net] orig ok");
+    NMark(@"[net] orig ok");
     if (!sa || sa->sa_family != AF_INET || len < (int)sizeof(struct sockaddr_in))
         return o_connect(fd, sa, len);
 
