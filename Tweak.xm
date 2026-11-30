@@ -227,6 +227,7 @@ static void BSHbOnce(void) {
 
 // ---------------- 自动启动服务（等价于点开 App 里的“启动服务”开关）----------------
 // App 首页只有一个 UISwitch(v_service_control_switch)，action 为 click_service_control_switch:
+#if 0
 static UISwitch *BSFindSwitch(UIView *v, int depth) {
     if (!v || depth > 40) return nil;
     if ([v isKindOfClass:[UISwitch class]]) return (UISwitch *)v;
@@ -237,6 +238,7 @@ static UISwitch *BSFindSwitch(UIView *v, int depth) {
     return nil;
 }
 
+#if 0 // 原版无 UIKit，UI 自动拨开关不属于原版
 static int g_autoStarted = 0;
 
 static void BSTryAutoStart(void) {
@@ -267,6 +269,7 @@ static void BSAutoStartScheduler(void) {
     }
 }
 
+#endif
 // ---------------- 入口 ----------------
 __attribute__((constructor))
 static void BSInit(void) {
@@ -288,7 +291,7 @@ static void BSInit(void) {
         }
         if (exp0 > 0) BSApplyAuth((int)(exp0 > time(NULL)), exp0, card0[0] ? card0 : g_cfg.card);
 
-        if (!isAgent) { BSAutoStartScheduler(); return; }   // App 端：自动拨开启动服务开关
+        if (!isAgent) return;   // App 端：自动拨开启动服务开关
 
         dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
             while (1) {
