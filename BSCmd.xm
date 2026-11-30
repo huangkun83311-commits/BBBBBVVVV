@@ -53,6 +53,8 @@ typedef void (*fn_v)(void);
 
 typedef void (*fn_i)(int);
 static fn_i  g_state2 = NULL;
+static fn_v  g_init = NULL;
+static fn_v  g_base = NULL;
 static fn_v  g_run  = NULL;
 static fn_v  g_stop = NULL;
 static unsigned int *g_runflag = NULL;
@@ -69,6 +71,8 @@ static void ResolveSymbols(void) {
     if (!g_state2) g_state2 = (fn_i)dlsym(RTLD_DEFAULT, "_bb_set_script_state2");
     if (!g_state2) g_state2 = (fn_i)dlsym(RTLD_SELF, "_bb_set_script_state2");
     if (!g_state2 && g_run) g_state2 = (fn_i)((char *)g_run - (0xcfa8 - 0x57cc));
+    if (!g_init && g_run) g_init = (fn_v)((char *)g_run + 0x610);
+    if (!g_base && g_run) g_base = (fn_v)((char *)g_run - 0x1514);
 }
 
 static int CurRun(void) {
@@ -100,6 +104,22 @@ static NSString *QueryValue(NSString *query, NSString *key) {
 static BOOL IsAgentProcess(void) {
     NSString *name = [[NSProcessInfo processInfo] processName];
     return [name rangeOfString:@"Agent"].location != NSNotFound;
+}
+
+static void *StartChainThr(void *a) {
+    CmdLog(@"chain: init_agent");
+    if (g_init) g_init();
+    CmdLog(@"chain: load_base");
+    if (g_base) g_base();
+    CmdLog(@"chain: run");
+    if (g_run) g_run();
+    CmdLog(@"chain: done");
+    return NULL;
+}
+static void StartChain(void) {
+    pthread_t t;
+    if (pthread_create(&t, NULL, StartChainThr, NULL) == 0) pthread_detach(t);
+    else CmdLog(@"chain: pthread_create fail %d", errno);
 }
 
 // ---------------- 动作 ----------------
@@ -138,6 +158,7 @@ static NSString *DoAction(NSString *op) {
     if ([op isEqualToString:@"start"] || [op isEqualToString:@"resume"]) {
         GateSet(0);                 // 先拆门，允许它跑
         if (g_state2) { g_state2(1); CmdLog(@"start -> state2(1)"); } else CmdLog(@"start -> no state2 sym");
+        StartChain();
         int after = CurRun();
         CmdLog(@"%@ -> started before=%d after=%d gate=0", op, before, after);
         return [NSString stringWithFormat:
