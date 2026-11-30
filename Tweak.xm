@@ -1,4 +1,4 @@
-// bs_unlock 注入层：卡槽写回 / 授权投放 / 心跳判定
+// bs_unlock 注入层：槽位写回 / 条件投放 / 心跳判定
 // conf: /var/mobile/Media/bs_pull.conf   log: /var/mobile/Media/bs_bridge.log
 
 #import <Foundation/Foundation.h>
@@ -85,7 +85,7 @@ static void BSConfLoad(void) {
           g_cfg.host, g_cfg.port, g_cfg.tick, g_cfg.prj, g_cfg.card, g_cfg.devid);
 }
 
-// 设备号：优先 conf，其次读 Agent 的卡槽（若里面有 device id 字段）
+// 设备号：优先 conf，其次读 Agent 的槽位（若里面有 device id 字段）
 static const char *BSDevId(void) {
     if (g_cfg.devid[0]) return g_cfg.devid;
     static char buf[80];
@@ -96,7 +96,7 @@ static const char *BSDevId(void) {
     return "";
 }
 
-// ---------------- 卡槽写回 ----------------
+// ---------------- 槽位写回 ----------------
 static void BSCardWrite(const char *card, long long expire) {
     NSString *body = [NSString stringWithFormat:
         @"expire=%lld\nlastok=%lld\ncard=%s\nkicked=\nkickts=0\n",
@@ -105,7 +105,7 @@ static void BSCardWrite(const char *card, long long expire) {
     chmod(CARD_PATH, 0644);
 }
 
-// ---------------- 授权注入 ----------------
+// ---------------- 条件注入 ----------------
 static void BSApplyAuth(int st, long long vt, const char *card) {
     void *p;
 
@@ -118,7 +118,7 @@ static void BSApplyAuth(int st, long long vt, const char *card) {
     if (p) *(volatile int64_t *)p = vt;
 
     // g_agent_activate_card 是 NSString* 全局，写 C 字符串会让 Agent 调 objc 消息时崩，
-    // 卡密显示改由卡槽文件 bs_card.txt 的 card= 字段提供，这里不碰。
+    // K显示改由槽位文件 bs_card.txt 的 card= 字段提供，这里不碰。
 
     g_autorized = st;
     g_expire = vt;
@@ -198,7 +198,7 @@ static void BSHbOnce(void) {
             patched = 1;
         }
     } else if (code == 3) {
-        // 过期：时间保留给中控显示，但授权关闭
+        // 过期：时间保留给中控显示，但条件关闭
         if (exp > 0) BSCardWrite(card, exp);
         BSApplyAuth(0, exp > 0 ? exp : g_expire, card);
         BSLog("expired -> display only");
@@ -260,7 +260,7 @@ static void BSInit(void) {
         BOOL isAgent = [pn containsString:@"Agent"];
         BSLog("loaded into %s (tick=%d)", [pn UTF8String], g_cfg.tick);
 
-        // 先按当前卡槽里的值给一次授权，避免启动瞬间显示未授权
+        // 先按当前槽位里的值给一次条件，避免启动瞬间显示未条件
         NSString *cache = [NSString stringWithContentsOfFile:@CARD_PATH
                                                     encoding:NSUTF8StringEncoding error:nil];
         long long exp0 = 0; char card0[64] = {0};
