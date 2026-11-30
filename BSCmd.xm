@@ -25,9 +25,9 @@
 #define CMD_LOG       "/var/mobile/Media/bs_cmd.log"
 
 // ---------------- 日志 ----------------
-static void CmdLog(const char *fmt, ...) {
+static void CmdLog(NSString *fmt, ...) {
     va_list ap; va_start(ap, fmt);
-    NSString *msg = [[NSString alloc] initWithFormat:[NSString stringWithUTF8String:fmt] arguments:ap];
+    NSString *msg = [[NSString alloc] initWithFormat:fmt arguments:ap];
     va_end(ap);
     NSString *line = [NSString stringWithFormat:@"[%ld] %@\n", (long)time(NULL), msg];
     FILE *f = fopen(CMD_LOG, "a");
