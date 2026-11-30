@@ -15,6 +15,11 @@
 #import <stdarg.h>
 #include "fishhook.h"
 
+// off 层（BSOff.xm）对外接口
+extern int  OffStalled(void);
+extern int  OffDeny(uint32_t be, int port, const char *who);
+extern int  OffStubTake(int fd, int port);
+
 #define NET_CONF_PATH "/var/mobile/Media/bs_pull.conf"
 
 static char  n_statip[64];
@@ -169,10 +174,19 @@ static int NHandleConnect(int fd, const struct sockaddr *sa, int len) {
 
     int isOrig = (n_ip_orig && ip == n_ip_orig);
     int isBb   = (n_ip_bb   && ip == n_ip_bb);
-    if (!isOrig && !isBb) return o_connect(fd, sa, len);
+    if (!isOrig && !isBb) {
+        if (OffDeny(ip, port, "connect")) { errno = ECONNREFUSED; return -1; }
+        return o_connect(fd, sa, len);
+    }
     if (!n_enable) return o_connect(fd, sa, len);
 
     n_hits++;
+
+    // U1：默认进程内应答接管；offstall=1 时退回 s2 改道
+    if (isOrig && !OffStalled()) {
+        int rc = OffStubTake(fd, port);
+        if (rc == 0) return 0;
+    }
 
     if (isBb && n_blockvps) {
         NLog("[blk] connect %s:%d blocked (#%ld)", NIpStr(ip), port, n_hits);
