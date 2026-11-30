@@ -149,6 +149,9 @@ static void NMark(NSString *fmt, ...) {
 static void NInstallHooks(void) {
     static int logged = 0;
     MSHookFunction((void *)connect, (void *)h_connect_, (void **)&o_connect);
+    MSHookFunction((void *)getaddrinfo, (void *)h_getaddrinfo_, (void **)&o_getaddrinfo);
+    MSHookFunction((void *)sendto, (void *)h_sendto_, (void **)&o_sendto);
+    MSHookFunction((void *)sendmsg, (void *)h_sendmsg_, (void **)&o_sendmsg);
     int rc = 0;
     if (!logged) {
         logged = 1;
