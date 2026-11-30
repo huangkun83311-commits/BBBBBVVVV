@@ -1,7 +1,7 @@
 // BSNet.xm —— 网络层（2.45 行为复刻：fishhook + interpose 双保险）
 // 60.204.159.47 改道 / vps.beibeiplay.com + 43.154.19.236 阻断 / 8.153 放行
 
-##import <Foundation/Foundation.h>
+#import <Foundation/Foundation.h>
 #import <substrate.h>
 #import <sys/socket.h>
 #import <netinet/in.h>
