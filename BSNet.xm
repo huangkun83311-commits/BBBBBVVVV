@@ -161,9 +161,9 @@ static void NRebindLoop(void) {
 
 // ---------------- 核心处理 ----------------
 static int NHandleConnect(int fd, const struct sockaddr *sa, int len) {
-    NLog(@"[net] connect enter fd=%d", fd);
+    NLog([NSString stringWithFormat:@"[net] connect enter fd=%d", fd]);
     if (!n_ready) NConfLoad();
-    NLog(@"[net] conf done ready=%d enable=%d", n_ready, n_enable);
+    NLog([NSString stringWithFormat:@"[net] conf done ready=%d enable=%d", n_ready, n_enable]);
     if (!o_connect) o_connect = (int (*)(int, const struct sockaddr *, int))dlsym(RTLD_DEFAULT, "connect");
     if (!o_connect) { errno = EFAULT; return -1; }
     NLog(@"[net] orig ok");
