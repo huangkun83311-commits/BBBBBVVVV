@@ -1,8 +1,7 @@
 {
     Filter = {
         Executables = (
-            "BetaScreenTYMDESUJCX8TAgent",
-            "BetaScreenTYMDESUJCX8T"
+            "BetaScreenTYMDESUJCX8TAgent"
         );
     };
     Mode = "Any";
