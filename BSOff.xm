@@ -252,6 +252,7 @@ static int OffAES(int encrypt, const unsigned char *in, size_t inlen, unsigned c
 
 // 16 字节：直接放行；262 -> 38；其余 -> 80（hex 160）
 static void *OffWorker(void *arg) {
+    OffLog(@"[off] worker enter");
     OffConn *c = (OffConn *)arg;
     unsigned char rx[1024];
     size_t accn = 0;
@@ -339,7 +340,9 @@ int OffStubTake(int fd, int port) {
     c->fd = sv[1]; c->port = port; c->pkt = 0;
 
     pthread_t th;
+    OffLog(@"[off] spawn worker");
     int rc = pthread_create(&th, NULL, OffWorker, c);
+    OffLog(@"[off] worker rc=%d", rc);
     if (rc != 0) {
         OffLog(@"[off] pthread_create fail rc=%d", rc);
         free(c); close(sv[1]);
