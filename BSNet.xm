@@ -1,7 +1,8 @@
 // BSNet.xm —— 网络层（2.45 行为复刻：fishhook + interpose 双保险）
 // 60.204.159.47 改道 / vps.beibeiplay.com + 43.154.19.236 阻断 / 8.153 放行
 
-#import <Foundation/Foundation.h>
+##import <Foundation/Foundation.h>
+#import <substrate.h>
 #import <sys/socket.h>
 #import <netinet/in.h>
 #import <arpa/inet.h>
@@ -147,12 +148,8 @@ static void NMark(NSString *fmt, ...) {
 
 static void NInstallHooks(void) {
     static int logged = 0;
-    struct rebinding rb[1];
-    rb[0].name = "connect";     rb[0].replacement = (void *)h_connect_;    rb[0].replaced = (void **)&o_connect;
-    if (!o_getaddrinfo) o_getaddrinfo = (int (*)(const char *, const char *, const struct addrinfo *, struct addrinfo **))dlsym(RTLD_DEFAULT, "getaddrinfo");
-    if (!o_sendto)     o_sendto     = (ssize_t (*)(int, const void *, size_t, int, const struct sockaddr *, socklen_t))dlsym(RTLD_DEFAULT, "sendto");
-    if (!o_sendmsg)    o_sendmsg    = (ssize_t (*)(int, const struct msghdr *, int))dlsym(RTLD_DEFAULT, "sendmsg");
-    int rc = rebind_symbols(rb, 1);
+    MSHookFunction((void *)connect, (void *)h_connect_, (void **)&o_connect);
+    int rc = 0;
     if (!logged) {
         logged = 1;
         NLog("fishhook rc=%d orig=%d/%d/%d/%d",
