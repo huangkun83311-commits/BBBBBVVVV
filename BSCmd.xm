@@ -57,8 +57,13 @@ static unsigned int *g_runflag = NULL;
 
 static void ResolveSymbols(void) {
     if (!g_run)  g_run  = (fn_v)dlsym(RTLD_DEFAULT, "_bb_run_script");
+    if (!g_run)  g_run  = (fn_v)dlsym(RTLD_DEFAULT, "bb_run_script");
+    if (!g_run)  g_run  = (fn_v)dlsym(RTLD_SELF, "_bb_run_script");
     if (!g_stop) g_stop = (fn_v)dlsym(RTLD_DEFAULT, "_bb_stop_script");
+    if (!g_stop) g_stop = (fn_v)dlsym(RTLD_DEFAULT, "bb_stop_script");
+    if (!g_stop) g_stop = (fn_v)dlsym(RTLD_SELF, "_bb_stop_script");
     if (!g_runflag) g_runflag = (unsigned int *)dlsym(RTLD_DEFAULT, "_g_bb_script_run");
+    if (!g_runflag) g_runflag = (unsigned int *)dlsym(RTLD_DEFAULT, "g_bb_script_run");
 }
 
 static int CurRun(void) {
@@ -242,6 +247,11 @@ void BSCmdStart(void) {
     CmdLog(@"ctor entered pn=%@", [[NSProcessInfo processInfo] processName]);
     if (!IsAgentProcess()) { CmdLog(@"skip: not agent"); return; }
     ResolveSymbols();
+    if (![[NSFileManager defaultManager] fileExistsAtPath:@TOKEN_PATH]) {
+        NSString *tk = [[[NSUUID UUID] UUIDString] stringByReplacingOccurrencesOfString:@"-" withString:@""];
+        [tk writeToFile:@TOKEN_PATH atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        CmdLog(@"token created len=%lu", (unsigned long)[tk length]);
+    }
     CmdLog(@"init run=%d stop=%d runflag=%d", g_run ? 1 : 0, g_stop ? 1 : 0, g_runflag ? 1 : 0);
     pthread_t t;
     if (pthread_create(&t, NULL, CmdThread, NULL) == 0) pthread_detach(t);
