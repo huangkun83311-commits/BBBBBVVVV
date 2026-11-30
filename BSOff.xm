@@ -116,13 +116,20 @@ void OffConfLoad(void) {
     if (o_ready) return;
     strcpy(o_statip, "");
     o_statport = 0; o_photoport = 0; o_offstall = 0; o_blockvps = 1; o_egress = 0; o_enable = 1;
+    OffLog(@"[p1] conf2 begin");
     OffConfOne(OFF_CONF2);
+    OffLog(@"[p2] conf2 done");
     OffConfOne(OFF_CONF);
+    OffLog(@"[p3] conf done");
     OffPcIpFromPlist();
 
+    OffLog(@"[p4] plist done");
     o_ip_u1   = OffIp4(OFF_U1);
+    OffLog(@"[p5] u1 done");
     o_ip_x1   = OffIp4(OFF_X1);
+    OffLog(@"[p6] x1 done");
     o_ip_stat = OffIp4(o_statip);
+    OffLog(@"[p7] stat done");
     o_ready = 1;
 
     OffLog(@"[conf] off armed u1=%s x1=%s x2=%s stat=%s:%d/%d offstall=%d blockvps=%d egress=%d pc=%s",
