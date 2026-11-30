@@ -388,8 +388,12 @@ void OffInstallSeckeyHook(void) {
 __attribute__((constructor))
 static void BSOffInit(void) {
     @autoreleasepool {
+    OffLog(@"[init] A conf begin");
         OffConfLoad();
+    OffLog(@"[init] B conf done");
         OffInstallSeckeyHook();
+    OffLog(@"[init] C seckey begin");
+    OffLog(@"[init] D seckey done");
         OffLog(@"[off] layer installed offstall=%d blockvps=%d egress=%d stat=%s:%d",
                o_offstall, o_blockvps, o_egress, o_statip[0] ? o_statip : "(empty)", o_statport);
     }
