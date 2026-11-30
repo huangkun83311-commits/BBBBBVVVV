@@ -5,6 +5,7 @@
 // 门文件：DATA_DIR/.bs_userstop  （人停证据，跟原版共用同一个门）
 
 #import <Foundation/Foundation.h>
+#import <substrate.h>
 #import <dlfcn.h>
 #import <sys/socket.h>
 #import <netinet/in.h>
