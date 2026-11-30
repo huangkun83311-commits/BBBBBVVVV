@@ -2,7 +2,6 @@
 // conf: /var/mobile/Media/bs_pull.conf   log: /var/mobile/Media/bs_bridge.log
 
 #import <Foundation/Foundation.h>
-#import <UIKit/UIKit.h>
 #import <stdarg.h>
 #import <stdint.h>
 #import <time.h>
