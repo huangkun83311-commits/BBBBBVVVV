@@ -237,7 +237,7 @@ static void CmdLoop(void) {
 
 static void *CmdThread(void *arg) { CmdLoop(); return NULL; }
 
-static __attribute__((constructor)) void BSCmdCtor(void) {
+void BSCmdStart(void) {
     CmdLog(@"ctor entered pn=%@", [[NSProcessInfo processInfo] processName]);
     if (!IsAgentProcess()) { CmdLog(@"skip: not agent"); return; }
     ResolveSymbols();

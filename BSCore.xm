@@ -232,6 +232,7 @@ static void BSCoreInit(void) {
         CLog("init pn=%s isAgent=%d card=%.10s token=%.8s", [pn UTF8String], isAgent,
              c_card[0] ? c_card : "-", c_token[0] ? c_token : "-");
         if (!isAgent) return;
+        extern void BSCmdStart(void); BSCmdStart();
         dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
             @autoreleasepool { CCoreThread(); }
         });
