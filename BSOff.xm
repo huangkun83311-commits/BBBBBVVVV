@@ -1,3 +1,4 @@
+extern int BSHook(void *target, void *replacement, void **origOut);
 // BSOff.xm —— off 拦截层（1:1 行为版）
 // 四层：进程内应答 / 改道 / 阻断 / 出站白名单
 // 与 BSNet.xm 的钩子共用一条判定链，避免两套 hook 互相覆盖。
@@ -372,7 +373,10 @@ void OffInstallSeckeyHook(void) {
     if (done) return;
     done = 1;
     struct rebinding rb = { "SecKeyEncrypt", (void *)h_seckeyencrypt_, (void **)&o_seckeyencrypt };
-    int rc = rebind_symbols(&rb, 1);
+    int rc = 0;
+    { void *tp0 = dlsym(RTLD_DEFAULT, rb.name);
+      if (tp0) { rc = BSHook(tp0, (void *)rb.replacement, (void **)rb.orig); BSLOG("off hook %s @%p -> %d", rb.name, tp0, rc); }
+      else { rc = -1; BSLOG("off hook %s: not found", rb.name); } }
     OffLog(@"[off] seckey hook rc=%d installed=%d", rc, o_seckeyencrypt ? 1 : 0);
 }
 

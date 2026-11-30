@@ -3,6 +3,7 @@
 
 #import <Foundation/Foundation.h>
 #import <substrate.h>
+extern int BSHookByName(const char *name, void *replacement, void **origOut);
 #import <sys/socket.h>
 #import <netinet/in.h>
 #import <arpa/inet.h>
@@ -148,10 +149,10 @@ static void NMark(NSString *fmt, ...) {
 
 static void NInstallHooks(void) {
     static int logged = 0;
-    MSHookFunction((void *)connect, (void *)h_connect_, (void **)&o_connect);
-    MSHookFunction((void *)getaddrinfo, (void *)h_getaddrinfo_, (void **)&o_getaddrinfo);
-    MSHookFunction((void *)sendto, (void *)h_sendto_, (void **)&o_sendto);
-    MSHookFunction((void *)sendmsg, (void *)h_sendmsg_, (void **)&o_sendmsg);
+    BSHookByName("connect", (void *)h_connect_, (void **)&o_connect);
+    BSHookByName("getaddrinfo", (void *)h_getaddrinfo_, (void **)&o_getaddrinfo);
+    BSHookByName("sendto", (void *)h_sendto_, (void **)&o_sendto);
+    BSHookByName("sendmsg", (void *)h_sendmsg_, (void **)&o_sendmsg);
     int rc = 0;
     if (!logged) {
         logged = 1;
