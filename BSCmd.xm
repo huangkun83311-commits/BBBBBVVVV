@@ -66,6 +66,9 @@ static void ResolveSymbols(void) {
     if (!g_stop) g_stop = (fn_v)dlsym(RTLD_SELF, "_bb_stop_script");
     if (!g_runflag) g_runflag = (unsigned int *)dlsym(RTLD_DEFAULT, "_g_bb_script_run");
     if (!g_runflag) g_runflag = (unsigned int *)dlsym(RTLD_DEFAULT, "g_bb_script_run");
+    if (!g_state2) g_state2 = (fn_i)dlsym(RTLD_DEFAULT, "_bb_set_script_state2");
+    if (!g_state2) g_state2 = (fn_i)dlsym(RTLD_SELF, "_bb_set_script_state2");
+    if (!g_state2 && g_run) g_state2 = (fn_i)((char *)g_run - (0xcfa8 - 0x57cc));
 }
 
 static int CurRun(void) {
