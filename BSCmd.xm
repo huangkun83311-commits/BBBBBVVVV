@@ -117,10 +117,17 @@ static void *StartChainThr(void *a) {
     return NULL;
 }
 static void StartChain(void) {
-    pthread_t t;
-    if (pthread_create(&t, NULL, StartChainThr, NULL) == 0) pthread_detach(t);
-    else CmdLog(@"chain: pthread_create fail %d", errno);
+    dispatch_async(dispatch_get_main_queue(), ^{
+        CmdLog(@"chain(main): init_agent");
+        if (g_init) g_init();
+        CmdLog(@"chain(main): load_base");
+        if (g_base) g_base();
+        CmdLog(@"chain(main): run");
+        if (g_run) g_run();
+        CmdLog(@"chain(main): done");
+    });
 }
+static void StartChainTry(void) { StartChain(); }
 
 // ---------------- 动作 ----------------
 // 返回 JSON 串
@@ -158,7 +165,7 @@ static NSString *DoAction(NSString *op) {
     if ([op isEqualToString:@"start"] || [op isEqualToString:@"resume"]) {
         GateSet(0);                 // 先拆门，允许它跑
         if (g_state2) { g_state2(1); CmdLog(@"start -> state2(1)"); } else CmdLog(@"start -> no state2 sym");
-        StartChain();
+        StartChainTry();
         int after = CurRun();
         CmdLog(@"%@ -> started before=%d after=%d gate=0", op, before, after);
         return [NSString stringWithFormat:
