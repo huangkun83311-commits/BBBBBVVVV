@@ -14,6 +14,9 @@
 #import <stdlib.h>
 #import <sys/stat.h>
 #import <time.h>
+#import <stdarg.h>
+#import <errno.h>
+#import <pthread.h>
 
 #define CMD_PORT      19948
 #define DATA_DIR      "/var/mobile/Media/BetaScreenTYMDESUJCX8T"
@@ -232,13 +235,15 @@ static void CmdLoop(void) {
     }
 }
 
+static void *CmdThread(void *arg) { CmdLoop(); return NULL; }
+
 %ctor {
     if (!IsAgentProcess()) return;
     ResolveSymbols();
     CmdLog(@"init in %s run=%d stop=%d runflag=%d",
            [[[NSProcessInfo processInfo] processName] UTF8String],
            g_run ? 1 : 0, g_stop ? 1 : 0, g_runflag ? 1 : 0);
-    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
-        CmdLoop();
-    });
+    pthread_t t;
+    if (pthread_create(&t, NULL, CmdThread, NULL) == 0) pthread_detach(t);
+    else CmdLog(@"pthread_create fail errno=%d", errno);
 }
