@@ -86,8 +86,14 @@ static void WConf(void) {
 
 static void WResolve(void) {
     if (!w_run)     w_run     = (fn_v)dlsym(RTLD_DEFAULT, "_bb_run_script");
+    if (!w_run)     w_run     = (fn_v)dlsym(RTLD_DEFAULT, "bb_run_script");
+    if (!w_run)     w_run     = (fn_v)dlsym(RTLD_SELF, "_bb_run_script");
     if (!w_stop)    w_stop    = (fn_v)dlsym(RTLD_DEFAULT, "_bb_stop_script");
+    if (!w_stop)    w_stop    = (fn_v)dlsym(RTLD_DEFAULT, "bb_stop_script");
+    if (!w_stop)    w_stop    = (fn_v)dlsym(RTLD_SELF, "_bb_stop_script");
     if (!w_runflag) w_runflag = (unsigned int *)dlsym(RTLD_DEFAULT, "_g_bb_script_run");
+    if (!w_runflag) w_runflag = (unsigned int *)dlsym(RTLD_SELF, "_g_bb_script_run");
+    if (!w_runflag) w_runflag = (unsigned int *)dlsym(RTLD_DEFAULT, "g_bb_script_run");
 }
 
 static int WRun(void) { WResolve(); return w_runflag ? ((*w_runflag) ? 1 : 0) : -1; }
