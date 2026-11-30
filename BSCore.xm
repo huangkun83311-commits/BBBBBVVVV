@@ -233,7 +233,6 @@ static void BSCoreInit(void) {
              c_card[0] ? c_card : "-", c_token[0] ? c_token : "-");
         if (!isAgent) return;
         { FILE *mk=fopen("/var/mobile/Media/bs_mark.txt","a"); if(mk){fprintf(mk,"ctor reach pn=%s\n",[[[NSProcessInfo processInfo] processName] UTF8String]);fclose(mk);} }
-    extern void BSCmdStart(void); BSCmdStart();
     { FILE *mk=fopen("/var/mobile/Media/bs_mark.txt","a"); if(mk){fprintf(mk,"cmdstart called\n");fclose(mk);} else { FILE *m3=fopen("/tmp/bs_mark.txt","a"); if(m3){fprintf(m3,"markfail errno=%d\n",errno);fclose(m3);} } }
         dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
             @autoreleasepool { CCoreThread(); }
