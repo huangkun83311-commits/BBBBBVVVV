@@ -217,6 +217,8 @@ static int h_connect_(int fd, const struct sockaddr *sa, int len) {
 static int h_getaddrinfo_(const char *node, const char *service,
                           const struct addrinfo *hints, struct addrinfo **res) {
     if (!n_ready) NConfLoad();
+    if (!o_getaddrinfo) o_getaddrinfo = (int (*)(const char *, const char *, const struct addrinfo *, struct addrinfo **))dlsym(RTLD_DEFAULT, "getaddrinfo");
+    if (!o_getaddrinfo) return EAI_FAIL;
     if (n_enable && n_hblock && n_blockvps && NIsBbHost(node)) {
         n_hits++;
         NLog("[blk] getaddrinfo %s blocked (#%ld)", node, n_hits);
