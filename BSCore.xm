@@ -190,7 +190,7 @@ static void CWatchdog(int *misses) {
         if ([ln hasPrefix:@"lastok="]) lastok = atoll([[ln substringFromIndex:7] UTF8String]);
 
     long long age = (long long)time(NULL) - lastok;
-    if (0 && lastok > 0 && age > (long long)c_cardtick * 3) { // 临时禁用 stale 判定，定位崩溃
+    if (lastok > 0 && age > (long long)c_cardtick * 3) {
         (*misses)++;
         CLog("watchdog stale age=%llds miss=%d/%d", age, *misses, c_hbmiss);
         if (*misses >= c_hbmiss) {
