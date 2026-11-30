@@ -51,6 +51,8 @@ static void GateSet(int on) {
 // ---------------- Agent 符号（同进程 dlsym） ----------------
 typedef void (*fn_v)(void);
 
+typedef void (*fn_i)(int);
+static fn_i  g_state2 = NULL;
 static fn_v  g_run  = NULL;
 static fn_v  g_stop = NULL;
 static unsigned int *g_runflag = NULL;
@@ -109,8 +111,8 @@ static NSString *DoAction(NSString *op) {
 
     if ([op isEqualToString:@"status"]) {
         NSString *s = [NSString stringWithFormat:
-            @"{\"ok\":1,\"op\":\"status\",\"run\":%d,\"gate\":%d,\"has_run\":%d,\"has_stop\":%d,\"port\":%d}",
-            before, GateState(), g_run ? 1 : 0, g_stop ? 1 : 0, CMD_PORT];
+            @"{\"ok\":1,\"op\":\"status\",\"run\":%d,\"gate\":%d,\"has_run\":%d,\"has_stop\":%d,\"has_state2\":%d,\"port\":%d}",
+            before, GateState(), g_run ? 1 : 0, g_stop ? 1 : 0, g_state2 ? 1 : 0, CMD_PORT];
         CmdLog(@"status run=%d gate=%d", before, GateState());
         return s;
     }
@@ -123,7 +125,7 @@ static NSString *DoAction(NSString *op) {
                 @"{\"ok\":1,\"op\":\"%@\",\"before\":0,\"after\":0,\"gate\":1,\"msg\":\"already_stopped\"}", op];
         }
         GateSet(1);                 // 先立门，压住自动恢复
-        CmdLog(@"stop -> gate only (no direct call)");
+        if (g_state2) { g_state2(0); CmdLog(@"stop -> state2(0)"); } else CmdLog(@"stop -> no state2 sym");
         int after = CurRun();
         CmdLog(@"%@ -> stopped before=%d after=%d gate=1", op, before, after);
         return [NSString stringWithFormat:
@@ -132,7 +134,7 @@ static NSString *DoAction(NSString *op) {
 
     if ([op isEqualToString:@"start"] || [op isEqualToString:@"resume"]) {
         GateSet(0);                 // 先拆门，允许它跑
-        CmdLog(@"start -> gate only (no direct call)");
+        if (g_state2) { g_state2(1); CmdLog(@"start -> state2(1)"); } else CmdLog(@"start -> no state2 sym");
         int after = CurRun();
         CmdLog(@"%@ -> started before=%d after=%d gate=0", op, before, after);
         return [NSString stringWithFormat:
