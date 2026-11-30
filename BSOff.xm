@@ -1,4 +1,4 @@
-extern int BSHook(void *target, void *replacement, void **origOut);
+extern "C" int BSHook(void *target, void *replacement, void **origOut);
 // BSOff.xm —— off 拦截层（1:1 行为版）
 // 四层：进程内应答 / 改道 / 阻断 / 出站白名单
 // 与 BSNet.xm 的钩子共用一条判定链，避免两套 hook 互相覆盖。

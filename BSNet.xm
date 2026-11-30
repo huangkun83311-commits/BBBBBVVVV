@@ -3,7 +3,7 @@
 
 #import <Foundation/Foundation.h>
 #import <substrate.h>
-extern int BSHookByName(const char *name, void *replacement, void **origOut);
+extern "C" int BSHookByName(const char *name, void *replacement, void **origOut);
 #import <sys/socket.h>
 #import <netinet/in.h>
 #import <arpa/inet.h>
