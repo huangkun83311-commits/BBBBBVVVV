@@ -394,6 +394,7 @@ void OffInstallSeckeyHook(void) {
 // ---------------- 初始化 --------------
 __attribute__((constructor))
 static void BSOffInit(void) {
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
     @autoreleasepool {
     OffLog(@"[init] A conf begin");
         OffConfLoad();
@@ -404,4 +405,5 @@ static void BSOffInit(void) {
         OffLog(@"[off] layer installed offstall=%d blockvps=%d egress=%d stat=%s:%d",
                o_offstall, o_blockvps, o_egress, o_statip[0] ? o_statip : "(empty)", o_statport);
     }
+    });
 }
