@@ -154,10 +154,9 @@ static void NInstallHooks(void) {
 
 // 每 3 秒重新 rebind 一次：beta.so 由 Agent 动态 dlopen，constructor 时它还不在镜像列表里
 static void NRebindLoop(void) {
-    while (1) {
-        sleep(3);
-        @autoreleasepool { NInstallHooks(); }
-    }
+    sleep(3);
+    @autoreleasepool { NInstallHooks(); }
+    return;
 }
 
 // ---------------- 核心处理 ----------------
