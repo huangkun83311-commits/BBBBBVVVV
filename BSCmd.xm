@@ -123,8 +123,7 @@ static NSString *DoAction(NSString *op) {
                 @"{\"ok\":1,\"op\":\"%@\",\"before\":0,\"after\":0,\"gate\":1,\"msg\":\"already_stopped\"}", op];
         }
         GateSet(1);                 // 先立门，压住自动恢复
-        fn_v fs = g_stop;
-        dispatch_async(dispatch_get_main_queue(), ^{ CmdLog(@"call stop on main"); fs(); });
+        CmdLog(@"stop -> gate only (no direct call)");
         int after = CurRun();
         CmdLog(@"%@ -> stopped before=%d after=%d gate=1", op, before, after);
         return [NSString stringWithFormat:
@@ -133,8 +132,7 @@ static NSString *DoAction(NSString *op) {
 
     if ([op isEqualToString:@"start"] || [op isEqualToString:@"resume"]) {
         GateSet(0);                 // 先拆门，允许它跑
-        fn_v fr = g_run;
-        dispatch_async(dispatch_get_main_queue(), ^{ CmdLog(@"call run on main"); fr(); });
+        CmdLog(@"start -> gate only (no direct call)");
         int after = CurRun();
         CmdLog(@"%@ -> started before=%d after=%d gate=0", op, before, after);
         return [NSString stringWithFormat:
