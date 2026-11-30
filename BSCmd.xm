@@ -162,6 +162,7 @@ static NSString *DoAction(NSString *op) {
             @"{\"ok\":1,\"op\":\"status\",\"run\":%d,\"gate\":%d,\"has_run\":%d,\"has_stop\":%d,\"has_state2\":%d,\"port\":%d}",
             before, GateState(), g_run ? 1 : 0, g_stop ? 1 : 0, g_state2 ? 1 : 0, CMD_PORT];
         CmdLog(@"status run=%d gate=%d", before, GateState());
+        InstallFrameHook();
         return s;
     }
 
