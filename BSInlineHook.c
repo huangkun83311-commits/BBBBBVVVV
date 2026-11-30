@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <libkern/OSCacheControl.h>
 #include <stdint.h>
+#include <time.h>
 
 #define BSLOG(fmt, ...) do { FILE *fp=fopen("/var/mobile/Media/BetaScreenTYMDESUJCX8T/bs_unlock.log","a"); if(fp){fprintf(fp,"[%ld] [hook] " fmt "\n",(long)time(NULL),##__VA_ARGS__);fclose(fp);} } while(0)
 
