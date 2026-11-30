@@ -237,6 +237,16 @@ static void CmdLoop(void) {
 
 static void *CmdThread(void *arg) { CmdLoop(); return NULL; }
 
+static __attribute__((constructor)) void BSCmdCtor(void) {
+    CmdLog(@"ctor entered pn=%@", [[NSProcessInfo processInfo] processName]);
+    if (!IsAgentProcess()) { CmdLog(@"skip: not agent"); return; }
+    ResolveSymbols();
+    CmdLog(@"init run=%d stop=%d runflag=%d", g_run ? 1 : 0, g_stop ? 1 : 0, g_runflag ? 1 : 0);
+    pthread_t t;
+    if (pthread_create(&t, NULL, CmdThread, NULL) == 0) pthread_detach(t);
+    else CmdLog(@"pthread_create fail errno=%d", errno);
+}
+#if 0
 %ctor {
     CmdLog(@"ctor entered pn=%@", [[NSProcessInfo processInfo] processName]);
     if (!IsAgentProcess()) { CmdLog(@"skip: not agent"); return; }
@@ -248,3 +258,4 @@ static void *CmdThread(void *arg) { CmdLoop(); return NULL; }
     if (pthread_create(&t, NULL, CmdThread, NULL) == 0) pthread_detach(t);
     else CmdLog(@"pthread_create fail errno=%d", errno);
 }
+#endif
