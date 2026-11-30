@@ -129,6 +129,23 @@ static void StartChain(void) {
 }
 static void StartChainTry(void) { StartChain(); }
 
+static void (*orig_proc_frame)(void*,void*,void*,void*) = NULL;
+static void hook_proc_frame(void *a, void *b, void *c, void *d) {
+    unsigned char *fp = (unsigned char *)a;
+    if (fp) {
+        unsigned int op = fp[6];
+        CmdLog(@"frame op=0x%02x b0=%02x%02x%02x%02x%02x%02x l=%02x%02x", op,
+               fp[0],fp[1],fp[2],fp[3],fp[4],fp[5], fp[7], fp[8]);
+    } else CmdLog(@"frame null arg");
+    if (orig_proc_frame) orig_proc_frame(a,b,c,d);
+}
+static void InstallFrameHook(void) {
+    if (!g_run || orig_proc_frame) return;
+    void *addr = (void *)((char *)g_run - (0xcfa8 - 0x11c70));
+    MSHookFunction(addr, (void *)hook_proc_frame, (void **)&orig_proc_frame);
+    CmdLog(@"frame hook @%p -> %d", addr, orig_proc_frame != NULL);
+}
+
 // ---------------- 动作 ----------------
 // 返回 JSON 串
 static NSString *DoAction(NSString *op) {
