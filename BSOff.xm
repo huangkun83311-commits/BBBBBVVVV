@@ -327,7 +327,7 @@ int OffStubTake(int fd, int port) {
         OffLog(@"[off] socketpair fail errno=%d", errno);
         return -1;
     }
-    if (dup2(sv[0], fd) != 0) {
+    if (dup2(sv[0], fd) < 0) {
         OffLog(@"[off] dup2 fail errno=%d", errno);
         close(sv[0]); close(sv[1]);
         return -1;
