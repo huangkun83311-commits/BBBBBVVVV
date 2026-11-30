@@ -149,10 +149,11 @@ static void NInstallHooks(void) {
     static int logged = 0;
     struct rebinding rb[4];
     rb[0].name = "connect";     rb[0].replacement = (void *)h_connect_;    rb[0].replaced = (void **)&o_connect;
-    rb[1].name = "getaddrinfo"; rb[1].replacement = (void *)h_getaddrinfo_; rb[1].replaced = (void **)&o_getaddrinfo;
-    rb[2].name = "sendto";      rb[2].replacement = (void *)h_sendto_;     rb[2].replaced = (void **)&o_sendto;
-    rb[3].name = "sendmsg";     rb[3].replacement = (void *)h_sendmsg_;    rb[3].replaced = (void **)&o_sendmsg;
-    int rc = rebind_symbols(rb, 4);
+    
+    
+    
+    for (int i=1;i<4;i++){o_getaddrinfo=o_getaddrinfo?o_getaddrinfo:(void*)dlsym(RTLD_DEFAULT,"getaddrinfo");o_sendto=o_sendto?o_sendto:(void*)dlsym(RTLD_DEFAULT,"sendto");o_sendmsg=o_sendmsg?o_sendmsg:(void*)dlsym(RTLD_DEFAULT,"sendmsg");break;}
+    int rc = rebind_symbols(rb, 1);
     if (!logged) {
         logged = 1;
         NLog("fishhook rc=%d orig=%d/%d/%d/%d",
