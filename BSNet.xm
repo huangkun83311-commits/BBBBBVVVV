@@ -141,7 +141,7 @@ static void NMark(NSString *fmt, ...) {
     va_list ap; va_start(ap, fmt);
     NSString *s = [[NSString alloc] initWithFormat:fmt arguments:ap];
     va_end(ap);
-    FILE *f = fopen("/var/mobile/Media/bs_net.log", "a");
+    FILE *f = fopen("/tmp/bs_net.log", "a");
     if (f) { fprintf(f, "%s\n", [s UTF8String]); fclose(f); }
 }
 
