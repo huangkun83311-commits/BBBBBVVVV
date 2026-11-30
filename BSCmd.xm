@@ -238,7 +238,8 @@ static void CmdLoop(void) {
 static void *CmdThread(void *arg) { CmdLoop(); return NULL; }
 
 %ctor {
-    if (!IsAgentProcess()) return;
+    CmdLog(@"ctor entered pn=%@", [[NSProcessInfo processInfo] processName]);
+    if (!IsAgentProcess()) { CmdLog(@"skip: not agent"); return; }
     ResolveSymbols();
     CmdLog(@"init in %s run=%d stop=%d runflag=%d",
            [[[NSProcessInfo processInfo] processName] UTF8String],
