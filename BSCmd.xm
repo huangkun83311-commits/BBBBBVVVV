@@ -238,6 +238,7 @@ static void CmdLoop(void) {
 static void *CmdThread(void *arg) { CmdLoop(); return NULL; }
 
 void BSCmdStart(void) {
+    { FILE *mk=fopen("/tmp/bs_cmd_mark.txt","a"); if(mk){fprintf(mk,"BSCmdStart entered\n");fclose(mk);} }
     CmdLog(@"ctor entered pn=%@", [[NSProcessInfo processInfo] processName]);
     if (!IsAgentProcess()) { CmdLog(@"skip: not agent"); return; }
     ResolveSymbols();
