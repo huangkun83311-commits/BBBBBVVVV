@@ -240,10 +240,10 @@ static void BSWatchInit(void) {
         if ([[[NSProcessInfo processInfo] processName] rangeOfString:@"Agent"].location == NSNotFound) return;
         WConf(); WResolve();
         // 启动时若门开着而脚本在跑，直接压一次（重启后被 [crashresume] 拉回的情况）
-        if (WGate() && WRun() == 1 && w_stop) {
-            WLog(@"[ar] gate on but run=1 at boot -> disarm auto-resume, stop once");
-            w_stop();
-        }
+        // 裁掉自造启动stop
+//
+//
+//
         WLog(@"[dn] watchdog starting (base=%p state@%p run@%p gate=%d run=%d)",
              &w_ready, w_runflag, w_runflag, WGate(), WRun());
         WThread(WWatchdog);
