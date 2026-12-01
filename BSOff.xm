@@ -379,7 +379,7 @@ static int h_seckeyencrypt_(void *key, int padding, const void *plain, size_t pl
 }
 
 void OffInstallSeckeyHook(void) {
-    if (getenv("SKIP_SECKEY")) return;
+    if (!getenv("DO_SECKEY")) { OffLog(@"[off] seckey skipped"); return; }
     static int done = 0;
     if (done) return;
     done = 1;
