@@ -112,8 +112,12 @@ static void OffPcIpFromPlist(void) {
     o_ip_pc = OffIp4([ip UTF8String]);
 }
 
+static pthread_mutex_t g_off_lock = PTHREAD_MUTEX_INITIALIZER;
 void OffConfLoad(void) {
     if (o_ready) return;
+    pthread_mutex_lock(&g_off_lock);
+    if (o_ready) { pthread_mutex_unlock(&g_off_lock); return; }
+    @autoreleasepool {
     strcpy(o_statip, "");
     o_statport = 0; o_photoport = 0; o_offstall = 0; o_blockvps = 1; o_egress = 0; o_enable = 1;
     OffLog(@"[p1] conf2 begin");
@@ -131,6 +135,8 @@ void OffConfLoad(void) {
     o_ip_stat = OffIp4(o_statip);
     OffLog(@"[p7] stat done");
     o_ready = 1;
+    }
+    pthread_mutex_unlock(&g_off_lock);
 
     OffLog(@"[conf] off armed u1=%s x1=%s x2=%s stat=%s:%d/%d offstall=%d blockvps=%d egress=%d pc=%s",
            OFF_U1, OFF_X1, OFF_X2, o_statip[0] ? o_statip : "(empty)",
