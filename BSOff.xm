@@ -121,11 +121,11 @@ void OffConfLoad(void) {
     strcpy(o_statip, "");
     o_statport = 0; o_photoport = 0; o_offstall = 0; o_blockvps = 1; o_egress = 0; o_enable = 1;
     OffLog(@"[p1] conf2 begin");
-    OffConfOne(OFF_CONF2);
+    /*BISECT*/ // OffConfOne(OFF_CONF2);
     OffLog(@"[p2] conf2 done");
-    OffConfOne(OFF_CONF);
+    /*BISECT*/ // OffConfOne(OFF_CONF);
     OffLog(@"[p3] conf done");
-    OffPcIpFromPlist();
+    /*BISECT*/ // OffPcIpFromPlist();
 
     OffLog(@"[p4] plist done");
     o_ip_u1   = OffIp4(OFF_U1);
