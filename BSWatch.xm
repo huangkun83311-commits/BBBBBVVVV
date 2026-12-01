@@ -112,7 +112,7 @@ static void WGateSet(int on) {
 void WKill(NSString *reason) {
     WConf(); WResolve();
     int before = WRun();
-    if (before == 1 && w_stop) w_stop();
+    if (before == 1 && w_stop && getenv("BS_DO_STOP")) w_stop();
     WGateSet(1);
     WLog(@"[kill] TRIGGERED (%@) miss=%d -> stop script (before=%d after=%d)",
          reason, w_hbmiss, before, WRun());
@@ -177,13 +177,11 @@ static void *WWatchdog(void *arg) {
             int cur = WRun();
             int gate = WGate();
 
-            if (gate && cur == 1 && w_stop) {
-                // 门开着却还在跑 -> 被自动恢复拉起来了，按原版口径再停一次
+            if (gate && cur == 1) {
+                // 原版口径：门开着却还在跑，只登记+落盘，交给外部通路，绝不从本线程直调停脚本
                 stale++;
-                WLog(@"[wd] stale state=%p run=%u rs=%d -> request STOP (gate on, stale=%d)",
-                     w_runflag, (unsigned)cur, gate, stale);
-                w_stop();
-                continue;
+                WLog(@"[wd] stale run=%u gate=%d stale=%d -> mark gate", (unsigned)cur, gate, stale);
+                WGateSet(1);
             }
             if (cur != last) {
                 WLog(@"[state] run %d -> %d (gate=%d)", last, cur, gate);
